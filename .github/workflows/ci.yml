@@ -1,4 +1,4 @@
-name: Build
+name: Build and Test
 
 on:
   push:
@@ -26,3 +26,5 @@ jobs:
       run: rustup update
     - name: Build
       run: cargo build --verbose
+    - name: Test
+      run: cargo test
