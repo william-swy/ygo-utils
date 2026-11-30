@@ -258,7 +258,7 @@ fn test_generate_output() {
 }
 
 #[test]
-fn test_show_output() {
+fn test_show_all_output() {
     let output = Command::new(BIN_PATH)
         .arg("--show")
         .arg("all")
@@ -339,4 +339,26 @@ fn test_show_output() {
     assert!(stdout.contains("2026-11-05"));
     assert!(stdout.contains("2026-11-24"));
     assert!(stdout.contains("2026-12-04"));
+}
+
+#[test]
+fn test_show_current_output() {
+    let output = Command::new(BIN_PATH)
+        .arg("--show")
+        .arg("current")
+        .output()
+        .expect("failed to execute binary");
+
+    assert!(output.status.success());
+}
+
+#[test]
+fn test_show_next_output() {
+    let output = Command::new(BIN_PATH)
+        .arg("--show")
+        .arg("next")
+        .output()
+        .expect("failed to execute binary");
+
+    assert!(output.status.success());
 }

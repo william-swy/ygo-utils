@@ -3,7 +3,7 @@ pub struct Client {
 }
 
 pub struct BanListName {
-    effective_date: String,
+    pub effective_date: chrono::NaiveDate,
 }
 
 #[derive(serde::Deserialize, Debug)]
@@ -40,16 +40,14 @@ impl Client {
         Ok(res.iter()
             .filter_map(|dir| 
                 Self::banlist_date_file(&dir.name)
-                    .and_then(|date| 
-                        Some(BanListName {
-                            effective_date: date.to_owned()
-                        })
-                    )
+                    .map(|date| BanListName {
+                        effective_date: date,
+                    })
             )
             .collect())
     }
 
-    fn banlist_date_file(name: &str) -> Option<&str> {
+    fn banlist_date_file(name: &str) -> Option<chrono::NaiveDate> {
         if name.ends_with(".name.json") {
             return None
         }
@@ -57,7 +55,7 @@ impl Client {
         let prefix = name.split(".").next();
 
         if let Some(date) = prefix {
-            return chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d").is_ok().then_some(date)
+            return chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d").ok()
         }
 
         return None
@@ -77,11 +75,11 @@ impl Client {
     }
 }
 
-impl BanListName {
-    pub fn as_str(&self) -> &str {
-        &self.effective_date
-    }
-}
+// impl BanListName {
+//     pub fn as_str(&self) -> &str {
+//         &self.effective_date.
+//     }
+// }
 
 impl std::fmt::Display for BanListName {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -93,12 +91,10 @@ impl std::str::FromStr for BanListName {
     type Err = ParseBanListNameErr;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d")
-            .is_ok()
-            .then_some(Self {
-                effective_date: s.to_owned(),
-            })
-            .ok_or(ParseBanListNameErr)
+        Ok(chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d")
+            .map(|date| Self {
+                effective_date: date
+            })?)
     }
 }
 
@@ -109,3 +105,10 @@ impl std::fmt::Display for ParseBanListNameErr {
         std::write!(f, "Invalid ban list name")
     }
 }
+
+impl From<chrono::format::ParseError> for ParseBanListNameErr {
+    fn from(_value: chrono::format::ParseError) -> Self {
+        Self{}
+    }
+}
+

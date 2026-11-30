@@ -39,17 +39,64 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let ban_list_client = yaml_yugi::Client::new()?;
 
+    // Assume the dates are returned in order
     let ban_lists = ban_list_client.get_banlists().await?;
 
     if let Some(show) = cli.operation.show {
+        let current_date = chrono::Local::now().date_naive();
+
         match show {
             Show::All => {
+                println!("All ban lists:");
                 for name in ban_lists {
                     std::println!("{}", name);
                 }
             },
-            Show::Current => todo!(),
-            Show::Next => todo!(),
+            Show::Current => {
+                let mut curr_ban_list = None;
+                let mut iter = ban_lists.iter().peekable();
+                while let Some(current) = iter.next() {
+                    let next = iter.peek();
+
+                    if current.effective_date <= current_date && next.is_some_and(|x| x.effective_date > current_date) {
+                        curr_ban_list = Some(current);
+                        break;
+                    }
+                    if next.is_none() {
+                        curr_ban_list = Some(current);
+                    }
+                }
+
+                println!("Current known banlist:");
+                match curr_ban_list {
+                    Some(banlist) => {
+                        println!("{}", banlist);
+                    },
+                    None => {
+                        println!("{}", ban_lists.last().expect("No banlists obtained"));
+                    },
+                }
+            },
+            Show::Next => {
+                let mut next = None;
+                for name in ban_lists.iter() {
+                    if name.effective_date > current_date {
+                        next = Some(name);
+                        break;
+                    }
+                }
+                match next {
+                    Some(banlist) => {
+                        println!("Next effective banlist:");
+                        println!("{}", banlist);
+                    },
+                    None => {
+                        println!("No known next effective banlist");
+                        println!("Latest known banlist: ");
+                        println!("{}", ban_lists.last().expect("No banlists obtained"));
+                    },
+                }
+            },
         }
     }
 
@@ -109,7 +156,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("Completed retrieving cards");
 
         println!("Writing ban list");
-        ban_list_writer::write(name.as_str(), ban_list_entries, cli.output_dir).unwrap();
+        ban_list_writer::write(&name.effective_date.to_string(), ban_list_entries, cli.output_dir).unwrap();
         println!("Completed writing ban list");
     }
 
