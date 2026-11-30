@@ -11,6 +11,8 @@ mod yaml_yugi;
 struct Cli {
     #[command(flatten)]
     operation: Operations,
+    #[arg(short, long)]
+    debug: bool,
 }
 
 #[derive(Args)]
@@ -52,13 +54,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(version) = cli.operation.generate {
         let name = yaml_yugi::BanListName::from_str(&version)?;
 
+        println!("Retrieving ban list {}", name);
         let content = ban_list_client.get_banlist_content(&name).await?;
+        println!("Completed retrieving ban list");
 
         let mut ban_list_entries = Vec::<ban_list_writer::EDOProBanListEntry>::new();
 
-        let throttler = throttle::Throttler::new(10);
+        let throttler = throttle::Throttler::new(10, cli.debug);
         let client = ygo_api::Client::builder().build()?;
 
+        println!("Retrieving cards");
         let results = futures::stream::iter(content.regulation)
             .map(|(konami_id, count)| {
                 let throttler = &throttler;
@@ -99,8 +104,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 });
             }
         }
+        println!("Completed retrieving cards");
 
+        println!("Writing ban list");
         ban_list_writer::write(name.as_str(), ban_list_entries).unwrap();
+        println!("Completed writing ban list");
     }
 
     Ok(())

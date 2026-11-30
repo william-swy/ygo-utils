@@ -11,7 +11,7 @@ pub struct Throttler {
 }
 
 impl Throttler {
-    pub fn new(requests_per_second: usize) -> Self {
+    pub fn new(requests_per_second: usize, debug: bool) -> Self {
         let semaphore = Arc::new(Semaphore::new(0));
         let sem_clone = Arc::clone(&semaphore);
 
@@ -27,7 +27,9 @@ impl Throttler {
                     .duration_since(std::time::UNIX_EPOCH)
                     .expect("Time went backwards")
                     .as_secs();
-                    println!("{} Replenished {}", current_time, requests_per_second - current_available);
+                    if debug {
+                        println!("[throttler] {} Replenished {}", current_time, requests_per_second - current_available);
+                    }
                     sem_clone.add_permits(requests_per_second - current_available);
                 }
             }
