@@ -5,7 +5,6 @@ use std::str::FromStr;
 mod ban_list_writer;
 mod throttle;
 mod yaml_yugi;
-mod ygo_pro_deck;
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
@@ -57,19 +56,31 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
         let mut ban_list_entries = Vec::<ban_list_writer::EDOProBanListEntry>::new();
 
-        let client = ygo_pro_deck::Client::new()?;
+        let throttler = throttle::Throttler::new(10);
+        let client = ygo_api::Client::builder().build()?;
 
         let results = futures::stream::iter(content.regulation)
             .map(|(konami_id, count)| {
+                let throttler = &throttler;
                 let client = &client;
-                async move {
-                    println!("Start get");
-                    let card = client.get_card_by_konami_id(&konami_id).await?;
+                async move
+                {
+                    let request = ygo_api::card_info::Request::builder()
+                        .konami_id(konami_id.parse()?)
+                        .misc(true)
+                        .build();
+                    throttler.invoke().await;
+                    let res = client.get(request).await?;
 
-                    println!("Done get");
-                    Ok::<(ygo_pro_deck::YGOProDeckCardResponse, i32), ygo_pro_deck::YGOProDeckErr>(
-                        (card, count),
-                    )
+                    if res.data.len() > 1 {
+                        Err("Found {} matches, expected 1".into())
+                    } else {
+                        res.data
+                            .into_iter()
+                            .next()
+                            .ok_or::<Box<dyn std::error::Error>>("Found no results".into())
+                            .map(|card| (card.name, card.card_images, count))
+                    }
                 }
             })
             .buffer_unordered(2)
@@ -78,13 +89,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         tokio::pin!(results);
 
         while let Some(res) = results.next().await {
-            let (card, count) = res?;
+            let (name, images, count) = res?;
 
-            for card_art in &card.card_images {
+            for card_art in images {
                 ban_list_entries.push(ban_list_writer::EDOProBanListEntry {
                     ygo_pro_id: card_art.id,
                     count: count,
-                    card_name: card.name.to_owned(),
+                    card_name: name.to_owned(),
                 });
             }
         }
