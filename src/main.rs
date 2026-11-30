@@ -109,7 +109,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
         let mut ban_list_entries = Vec::<ban_list_writer::EDOProBanListEntry>::new();
 
-        let throttler = throttle::Throttler::new(10, cli.debug);
+        let throttler = throttle::Throttler::new(15, cli.debug);
         let client = ygo_api::Client::builder().build()?;
 
         println!("Retrieving cards");
