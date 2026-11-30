@@ -6,10 +6,12 @@ Utility to generate Master Duel banlist for EDOPro simulator
 Usage: ygo-utils.exe <--show <SHOW>|--generate <GENERATE>>
 
 Options:
-  -s, --show <SHOW>          [possible values: all, current, next]
-  -g, --generate <GENERATE>  
-  -h, --help                 Print help
-  -V, --version              Print version
+  -s, --show <SHOW>              [possible values: all, current, next]
+  -g, --generate <GENERATE>      
+  -d, --debug                    
+  -o, --output-dir <OUTPUT_DIR>  
+  -h, --help                     Print help
+  -V, --version                  Print version
 ```
 
 `show` will show all available Master Duel banlists.

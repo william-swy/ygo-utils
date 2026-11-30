@@ -13,6 +13,8 @@ struct Cli {
     operation: Operations,
     #[arg(short, long)]
     debug: bool,
+    #[arg(short, long, requires = "generate")]
+    output_dir: Option<String>,
 }
 
 #[derive(Args)]
@@ -107,7 +109,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("Completed retrieving cards");
 
         println!("Writing ban list");
-        ban_list_writer::write(name.as_str(), ban_list_entries).unwrap();
+        ban_list_writer::write(name.as_str(), ban_list_entries, cli.output_dir).unwrap();
         println!("Completed writing ban list");
     }
 

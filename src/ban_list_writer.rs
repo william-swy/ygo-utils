@@ -11,10 +11,16 @@ impl EDOProBanListEntry {
     }
 }
 
-pub fn write(date: &str, ban_list_entries: Vec<EDOProBanListEntry>) -> Result<(), std::io::Error> {
+pub fn write(date: &str, ban_list_entries: Vec<EDOProBanListEntry>, output_dir: Option<String>) -> Result<(), std::io::Error> {
     let mut contents = Vec::<String>::new();
 
     let file_name = format!("{}_master_duel.lflist.conf", date);
+
+    let output_file_path = if let Some(dir) = output_dir {
+        std::path::Path::new(&dir).join(file_name)
+    } else {
+        file_name.into()
+    };
 
     contents.push(format!("#[{} Master Duel]", date));
     contents.push(format!("!{} Master Duel", date));
@@ -36,5 +42,5 @@ pub fn write(date: &str, ban_list_entries: Vec<EDOProBanListEntry>) -> Result<()
 
     let content = contents.join("\n");
 
-    std::fs::write(file_name, content)
+    std::fs::write(output_file_path, content)
 }
