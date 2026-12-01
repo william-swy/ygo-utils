@@ -75,12 +75,6 @@ impl Client {
     }
 }
 
-// impl BanListName {
-//     pub fn as_str(&self) -> &str {
-//         &self.effective_date.
-//     }
-// }
-
 impl std::fmt::Display for BanListName {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         std::write!(f, "{}", self.effective_date)
