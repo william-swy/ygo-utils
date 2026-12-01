@@ -1,6 +1,6 @@
 use std::process::Command;
 
-const BIN_PATH: &str = env!("CARGO_BIN_EXE_ygo-utils");
+const BIN_PATH: &str = env!("CARGO_BIN_EXE_banlist");
 
 #[test]
 fn test_help_output() {

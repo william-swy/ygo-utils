@@ -2,9 +2,7 @@ use clap::{Args, Parser, ValueEnum};
 use futures::StreamExt;
 use std::str::FromStr;
 
-mod ban_list_writer;
-mod throttle;
-mod yaml_yugi;
+use ygo_utils::{ban_list_writer, throttle, yaml_yugi};
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
