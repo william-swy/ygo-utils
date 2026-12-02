@@ -1,12 +1,14 @@
 use ygo_utils::packs;
 use ygo_utils::packs::{CardInfo, Rarity};
 
+// Placing tests together to reduce calls to get_all_secret_packs as it may return 5xx
 #[tokio::test]
-async fn get_pack_with_no_updates() {
+async fn get_packs_and_content() {
     let packs = packs::get_all_secret_packs()
         .await
         .expect("Failed to get all packs");
 
+    // Pack with no content added or removed
     let pack_name = "The Bizarre Playing Board";
 
     let pack = packs
@@ -301,14 +303,8 @@ async fn get_pack_with_no_updates() {
         removed_on: None,
         added_on: None
     }));
-}
 
-#[tokio::test]
-async fn get_pack_with_added_removed() {
-    let packs = packs::get_all_secret_packs()
-        .await
-        .expect("Failed to get all packs");
-
+    // Pack with content added and removed
     let pack_name = "New Frontier";
 
     let pack = packs

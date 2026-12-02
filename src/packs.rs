@@ -114,8 +114,6 @@ pub async fn get_pack_contents(pack: &Pack) -> Result<PackContents, PackError> {
 
     let doc = scraper::Html::parse_document(&content);
 
-    // println!("{:#?}", doc.select(&set_list_selector).next().expect("Error parsing").html());
-
     let mut set_lists = doc.select(&set_list_selector);
 
     let card_set_rows = set_lists
@@ -225,8 +223,6 @@ fn extract_card_info_from_row(
 
     let notes_cell = cells.next().map(|e| e.text().next()).flatten();
 
-    // println!("{:?}, {:?}, {:?}, {:?}", name_cell, rarity_cell, _type_cell, notes_cell);
-
     if let [Some(name), Some(rarity_str)] = [name_cell_content, rarity_cell_content] {
         let rarity = Rarity::from_str(rarity_str)?;
 
@@ -308,6 +304,14 @@ impl std::str::FromStr for Rarity {
             _ => Err(PackError {
                 message: format!("{} is invalid rarity", s),
             }),
+        }
+    }
+}
+
+impl From<Vec<CardInfo>> for PackContents {
+    fn from(value: Vec<CardInfo>) -> Self {
+        Self {
+            cards: value
         }
     }
 }
