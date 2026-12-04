@@ -143,3 +143,10 @@ Options:
   -h, --help                                 Print help
   -V, --version                              Print version
 ```
+
+## Building From Source
+Utilities can be built using `cargo`.
+
+```
+cargo build
+```
