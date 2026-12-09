@@ -2217,8 +2217,9 @@ dependencies = [
 [[package]]
 name = "ygo_api"
 version = "0.1.0"
-source = "git+https://github.com/william-swy/ygo-api.git#ca58a83d3e5c20512c783019af7d38ad7750129b"
+source = "git+https://github.com/william-swy/ygo-api.git#ce5bb5b7eeba9cf836cd4bff7eeacec36a2e7c7f"
 dependencies = [
+ "bytes",
  "reqwest",
  "serde",
  "url",
