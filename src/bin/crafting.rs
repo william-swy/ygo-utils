@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::fs;
+use std::io::{self, Write};
 
 use clap::{Args, Parser};
 
@@ -82,16 +83,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
         let packs = get_all_secret_packs().await?;
         let length = packs.len();
-
-        for pack in packs {
+        println!("[INFO] Obtained {} packs", length);
+        for (idx, pack) in packs.into_iter().enumerate() {
             let content = get_pack_contents(&pack).await?;
+            print!("\r\x1B[2K[INFO] Processing pack {}/{}...", idx+1, length);
+            io::stdout().flush().unwrap();
 
             pack_info.insert(pack.name, content);
 
             tokio::time::sleep(std::time::Duration::from_millis(500)).await;
         }
-
-        println!("[INFO] Obtained {} packs", length);
 
         let json_str = serde_json::to_string_pretty(&pack_info)?;
 
